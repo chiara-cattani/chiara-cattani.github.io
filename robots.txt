@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://chiara-cattani.github.io/sitemap.xml
+Sitemap: https://chiara-cattani.github.io/unmapped-past/sitemap.xml
