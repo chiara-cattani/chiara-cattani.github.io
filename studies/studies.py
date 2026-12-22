@@ -1,9 +1,10 @@
-"""Builds the study pages (English and Dutch). Charts use aggregate numbers only."""
-import json,sys
+"""Builds the study pages (English, Dutch and Italian). Charts use aggregate numbers only."""
+import json
 from pathlib import Path
+import italian
 H=Path(__file__).parent;DEV=H.parent.parent;BASE='https://chiara-cattani.github.io/'
 css=(H/'page.css').read_text(encoding='utf8')+"""
-nav{display:flex;justify-content:space-between}.sub{font-size:20px;line-height:1.4;color:var(--soft);margin:-4px 0 14px}
+nav{display:flex;justify-content:space-between}.langs{display:flex;gap:16px}.sub{font-size:20px;line-height:1.4;color:var(--soft);margin:-4px 0 14px}
 .maps{display:grid;grid-template-columns:1fr 1fr;gap:16px}.maps img{width:100%;height:auto;display:block}.maps p{font:14px/1.45 system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:8px 0 0}@media(max-width:620px){.maps{grid-template-columns:1fr}}
 .kpi b{text-wrap:balance}svg .strong{fill:var(--ink)}"""
 js=(H/'charts.js').read_text(encoding='utf8').replace("'Show the numbers'","T.num")
@@ -25,14 +26,15 @@ function bars(id,o){const box=document.getElementById(id),small=innerWidth<620,W
  table(box,['',...o.s.map(q=>q.n)],o.rows.map(r=>[r.l.replaceAll('|',' '),...r.v.map(o.f)]))}
 const F='#c2571a',M='#2f6db5',dec=(v,d)=>v.toLocaleString(T.loc,{minimumFractionDigits:d,maximumFractionDigits:d});
 """
-UI={'en':dict(num='Show the numbers',to='to',ci='95% interval',est='Estimate',loc='en-GB'),'nl':dict(num='Toon de cijfers',to='tot',ci='95%-interval',est='Schatting',loc='nl-NL')}
+UI={'en':dict(num='Show the numbers',to='to',ci='95% interval',est='Estimate',loc='en-GB'),'nl':dict(num='Toon de cijfers',to='tot',ci='95%-interval',est='Schatting',loc='nl-NL'),'it':dict(num='Mostra i numeri',to='-',ci='Intervallo al 95%',est='Stima',loc='it-IT')}
+LANGS={'en':'English','nl':'Nederlands','it':'Italiano'}
 def leg(*a): return '<div class="legend">'+''.join(f'<span><i style="background:{c};height:10px"></i>{n}</span>' for n,c in a)+'</div>'
 def fig(i,title,note,legend=''): return f'<figure><figcaption><b>{title}</b>{note}</figcaption>{legend}<div class="plot" id="{i}"></div></figure>'
 def page(p,lang):
-    x=p[lang];u=BASE+p['repo']+'/';url=u+('nl/' if lang=='nl' else '');up='../' if lang=='nl' else ''
-    home=BASE+('nl/' if lang=='nl' else '')
+    x=p[lang];u=BASE+p['repo']+'/';sub=lambda l:'' if l=='en' else l+'/';url=u+sub(lang);up='' if lang=='en' else '../'
+    home=BASE+sub(lang)
     pdf=f'<meta name="citation_pdf_url" content="{u}{p["pdf"]}">\n' if p.get('pdf') else ''
-    sw='<a href="nl/" hreflang="nl" lang="nl">Nederlands</a>' if lang=='en' else '<a href="../" hreflang="en" lang="en">English</a>'
+    sw='<span class="langs">'+''.join(f'<a href="{(up+sub(l)) or "./"}" hreflang="{l}" lang="{l}">{n}</a>' for l,n in LANGS.items() if l!=lang)+'</span>'
     return f'''<!doctype html>
 <html lang="{lang}">
 <head>
@@ -44,8 +46,8 @@ def page(p,lang):
 <meta name="citation_title" content="{p['ctitle']}">
 {''.join(f'<meta name="citation_author" content="{a}">'+chr(10) for a in p['authors'])}<meta name="citation_publication_date" content="{p['year']}">
 {pdf}<link rel="canonical" href="{url}">
-<link rel="alternate" hreflang="en" href="{u}">
-<link rel="alternate" hreflang="nl" href="{u}nl/">
+{chr(10).join(f'<link rel="alternate" hreflang="{l}" href="{u+sub(l)}">' for l in LANGS)}
+<link rel="alternate" hreflang="x-default" href="{u}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{x['title']}">
 <meta property="og:description" content="{x['desc']}">
@@ -59,7 +61,7 @@ def page(p,lang):
 <p class="sub">{x['sub']}</p>
 <p class="meta">{x['meta']}</p>
 <div class="btns">{''.join(f'<a href="{(up+h) if "://" not in h else h}">{n}</a>' for n,h in x['btns'])}</div>
-<section class="abstract"><p><strong>{'Abstract' if lang=='en' else 'Samenvatting'}.</strong> {x['abs']}</p></section>
+<section class="abstract"><p><strong>{dict(en='Abstract',nl='Samenvatting',it='Riassunto')[lang]}.</strong> {x['abs']}</p></section>
 <div class="kpis">{''.join(f'<div class="kpi"><b>{a}</b><span>{b}</span></div>' for a,b in x['kpi'])}</div>
 {x['body'].replace('@@',up)}
 </main>
@@ -142,7 +144,7 @@ nl=dict(title='Kindertal en levensduur',sub='Kosten kinderen levensjaren, en spe
  js=fjs('Vrouwen','Mannen',['1 kind','2 kinderen','3 kinderen','Meer dan 3|kinderen'],['Geen diploma','College','Master of|hoger'],['Score voor|lang leven','Score voor|meer kinderen'],['Deel van de vrouwen en mannen dat nog leeft naar leeftijd','Leeftijd','Sterfterisico naar kindertal','Sterfterisico naar opleiding','Sterfterisico naar genetische score']))))
 # ---------------- 2. air pollution
 def ajs(un,q,lab,mods): return f'''const f1=v=>dec(v,1),pc=v=>(v>0?'+':v<0?'\\u2212':'')+dec(Math.abs(v),1)+'%';
-bars('c1',{{label:'{lab[0]}',max:42,f:f1,s:[{{n:'{un}',c:M}}],rows:[[4.9,'{q[0]}|2.1 - 5.8'],[9.8,'5.8 - 8.1'],[11.3,'8.1 - 9.5'],[20.1,'9.5 - 10.7'],[38.1,'{q[1]}|10.7 - 15.8']].map(r=>({{l:T.loc=='nl-NL'?r[1].replace(/(\\d)\\.(\\d)/g,'$1,$2'):r[1],v:[r[0]]}}))}});
+bars('c1',{{label:'{lab[0]}',max:42,f:f1,s:[{{n:'{un}',c:M}}],rows:[[4.9,'{q[0]}|2.1 - 5.8'],[9.8,'5.8 - 8.1'],[11.3,'8.1 - 9.5'],[20.1,'9.5 - 10.7'],[38.1,'{q[1]}|10.7 - 15.8']].map(r=>({{l:T.loc!='en-GB'?r[1].replace(/(\\d)\\.(\\d)/g,'$1,$2'):r[1],v:[r[0]]}}))}});
 forest('c2',{{label:'{lab[1]}',x0:-7,x1:24,xt:[-5,0,5,10,15,20],ref:0,fx:v=>(v>0?'+':v<0?'\\u2212':'')+Math.abs(v)+'%',f:pc,s:[{{n:'',c:M}}],rows:[{{l:'{mods[0]}',v:[[-4.2,-4.7,-3.7]]}},{{l:'{mods[1]}',v:[[11.2,9.9,12.5]]}},{{l:'{mods[2]}',v:[[5.7,.8,10.9]]}},{{l:'{mods[3]}',v:[[12.6,3.8,22.1]]}}]}});'''
 RA='https://github.com/chiara-cattani/air-pollution-and-covid-mortality'
 def maps(a,b,t,n): return f'<figure><figcaption><b>{t}</b>{n}</figcaption><div class="maps"><div><img src="@@map-pm25.png" width="1000" height="642" loading="lazy" alt="{a}"><p>{a}</p></div><div><img src="@@map-mortality.png" width="1000" height="642" loading="lazy" alt="{b}"><p>{b}</p></div></div></figure>'
@@ -244,10 +246,11 @@ nl=dict(title='COVID-19 en amputaties bij diabetes',sub='Wat gebeurde er met men
 <h2>Verwijzen naar dit onderzoek</h2>
 <p>Cattani, C., Picciaiola, M.V. en Veuskens, S.B. (2023). <em>The Impact of COVID-19 on the Incidence of Lower Extremity Amputations in Diabetic Patients</em>. Studieproject. https://chiara-cattani.github.io/COVID-19-and-Amputations/</p>''',
  js=cjs(['Licht','Matig','Ernstig','Extreem'],['Geregistreerde ernst in 2019 en 2021','Deel van de opnames met een amputatie naar ernst','Odds op een amputatie'],['2021|(2019)','Mannen|(vrouwen)','Wit|(zwart)','Anders|(zwart)']))))
+italian.add(P,fig,leg,maps,fjs,ajs,cjs)
 for p in P:
-    d=DEV/p['repo'];(d/'nl').mkdir(parents=True,exist_ok=True)
-    for l in ('en','nl'):
+    d=DEV/p['repo']
+    for l in LANGS:
         h=page(p,l);assert '—' not in h and '–' not in h,p['repo']
-        (d/('nl/index.html' if l=='nl' else 'index.html')).write_text(h,encoding='utf8',newline='\n')
+        o=d if l=='en' else d/l;o.mkdir(parents=True,exist_ok=True);(o/'index.html').write_text(h,encoding='utf8',newline='\n')
     (d/'.nojekyll').write_text('')
     print(p['repo'],'ok')
