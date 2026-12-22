@@ -3,6 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 BASE = "https://chiara-cattani.github.io/"
 UP, DEM = BASE + "unmapped-past/", BASE + "Demographic-Transition-in-the-US/"
+FER, AIR, AMP = BASE + "fertility-and-longevity/", BASE + "air-pollution-and-covid-mortality/", BASE + "COVID-19-and-Amputations/"
 DOI = "https://doi.org/10.1007/s00406-021-01329-w"
 
 T = {
@@ -19,7 +20,9 @@ T = {
             ("SayBefore", "https://saybefore.app", "Practise a job interview out loud with an AI interviewer that asks questions based on the job ad and gives short feedback. In eight languages.", "Product by Umbra Labs")],
   research=[("Unmapped Past", UP, "Old photographs of the Netherlands whose place nobody knows, worked out with archives, newspapers and maps. Each case shows its evidence, its doubts and its dead ends.", "Open casebook, in English and Dutch"),
             ("The Demographic Transition in the United States", DEM, "How longer lives and smaller families reshaped a population between 1933 and 2021, with a projection of life expectancy to 2071.", "Study with full paper, data and code"),
-            ("Fertility and longevity", None, "How genetic predisposition, number of children and education relate to the age people reach, in more than 12,000 participants of a long-running American study.", "Master's thesis, University of Bologna"),
+            ("Fertility and longevity", FER, "Does having children cost years of life, and do our genes play a part? A study of more than 12,000 participants of a long-running American survey.", "Master's thesis, University of Bologna"),
+            ("Air pollution and COVID-19 mortality", AIR, "Whether more people died of COVID-19 in places with dirtier air, in 3,108 counties of the United States, and how the answer changes with the model.", "Bachelor's thesis, University of Bologna"),
+            ("COVID-19 and diabetic amputations", AMP, "What happened to people with diabetes in New York State when ordinary care was interrupted. With M.V. Picciaiola and S.B. Veuskens.", "Study project with full paper, data and code"),
             ("Conversation in schizophrenia", DOI, "Measuring how patients take turns in conversation, and how that relates to their symptoms. V. Lucarini and others, European Archives of Psychiatry and Clinical Neuroscience 272 (2022).", "Journal article, co-author")],
   jobs=[("2026 - now", "Co-founder", "Umbra Labs"), ("2025 - now", "Clinical Statistical Programmer", "Danone Research &amp; Innovation, Utrecht"), ("2023 - 2025", "Statistical Programmer", "Fortrea, Leiden"),
         ("2021 - 2023", "MSc Statistical Sciences, cum laude", "University of Bologna, with an exchange at KU Leuven"), ("2018 - 2021", "BSc Statistical Sciences, cum laude", "University of Bologna")],
@@ -37,7 +40,9 @@ T = {
             ("SayBefore", "https://saybefore.app", "Oefen een sollicitatiegesprek hardop met een AI-interviewer die vragen stelt op basis van de vacature en korte feedback geeft. In acht talen.", "Product van Umbra Labs")],
   research=[("Unmapped Past", UP + "nl/", "Oude foto's uit Nederland waarvan niemand meer weet waar ze zijn gemaakt, uitgezocht met archieven, kranten en kaarten. Bij elke zaak staan het bewijs, de twijfels en de doodlopende sporen.", "Openbaar onderzoeksdossier, in het Nederlands en Engels"),
             ("De demografische transitie in de Verenigde Staten", DEM, "Hoe langere levens en kleinere gezinnen een bevolking veranderden tussen 1933 en 2021, met een prognose van de levensverwachting tot 2071.", "Studie met volledig artikel, gegevens en code (Engels)"),
-            ("Kindertal en levensduur", None, "Hoe erfelijke aanleg, kindertal en opleiding samenhangen met de leeftijd die mensen bereiken, bij ruim 12.000 deelnemers aan een langlopend Amerikaans onderzoek.", "Masterscriptie, Universiteit van Bologna"),
+            ("Kindertal en levensduur", FER + "nl/", "Kosten kinderen levensjaren, en spelen onze genen een rol? Een studie onder ruim 12.000 deelnemers aan een langlopend Amerikaans onderzoek.", "Masterscriptie, Universiteit van Bologna"),
+            ("Luchtvervuiling en sterfte aan COVID-19", AIR + "nl/", "Of er meer mensen aan COVID-19 stierven op plekken met vuilere lucht, in 3.108 Amerikaanse county's, en hoe het antwoord verandert met het model.", "Bachelorscriptie, Universiteit van Bologna"),
+            ("COVID-19 en amputaties bij diabetes", AMP + "nl/", "Wat er gebeurde met mensen met diabetes in de staat New York toen de gewone zorg stokte. Met M.V. Picciaiola en S.B. Veuskens.", "Studieproject met volledig artikel, gegevens en code"),
             ("Gesprekken bij schizofrenie", DOI, "Meten hoe patiënten elkaar in een gesprek afwisselen, en hoe dat samenhangt met hun klachten. V. Lucarini e.a., European Archives of Psychiatry and Clinical Neuroscience 272 (2022).", "Wetenschappelijk artikel, medeauteur")],
   jobs=[("2026 - heden", "Medeoprichter", "Umbra Labs"), ("2025 - heden", "Statistisch programmeur", "Danone Research &amp; Innovation, Utrecht"), ("2023 - 2025", "Statistisch programmeur", "Fortrea, Leiden"),
         ("2021 - 2023", "Master Statistical Sciences, cum laude", "Universiteit van Bologna, met een uitwisseling aan de KU Leuven"), ("2018 - 2021", "Bachelor Statistical Sciences, cum laude", "Universiteit van Bologna")],
@@ -127,5 +132,5 @@ def page(lang):
 (ROOT / "nl").mkdir(exist_ok=True)
 (ROOT / "index.html").write_text(page("en"), encoding="utf-8", newline="\n")
 (ROOT / "nl/index.html").write_text(page("nl"), encoding="utf-8", newline="\n")
-urls = "".join(f"<url><loc>{u}</loc><lastmod>2026-12-22</lastmod></url>\n" for u in (BASE, BASE + "nl/", DEM))
+urls = "".join(f"<url><loc>{u}</loc><lastmod>2026-12-22</lastmod></url>\n" for u in (BASE, BASE + "nl/", DEM, *(u + x for u in (FER, AIR, AMP) for x in ("", "nl/"))))
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8", newline="\n")
